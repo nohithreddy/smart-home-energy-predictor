@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Home Energy Consumption Predictor</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-main">
+                    <h1>Smart Home Energy Consumption Predictor</h1>
+                    <p class="header-subtitle">ML-powered energy forecasting and optimization for smart homes</p>
+                </div>
+                <div class="header-info">
+                    <div class="current-time" id="currentTime"></div>
+                    <div class="system-status">
+                        <span class="status status--success">System Online</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="main-dashboard">
+        <div class="container">
+            <!-- Energy Metrics Dashboard -->
+            <section class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon">⚡</div>
+                    <div class="metric-content">
+                        <h3 id="todayConsumption">2.45 kWh</h3>
+                        <p>Today's Consumption</p>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">💰</div>
+                    <div class="metric-content">
+                        <h3 id="currentCost">$0.29</h3>
+                        <p>Current Cost</p>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">☀️</div>
+                    <div class="metric-content">
+                        <h3 id="solarGeneration">1.25 kWh</h3>
+                        <p>Solar Generated</p>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">🌱</div>
+                    <div class="metric-content">
+                        <h3 id="co2Saved">156.7 kg</h3>
+                        <p>CO₂ Saved</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Content Grid -->
+            <div class="dashboard-grid">
+                <!-- Real-time Prediction Panel -->
+                <section class="card prediction-panel">
+                    <div class="card__header">
+                        <h2>Real-time Energy Prediction</h2>
+                    </div>
+                    <div class="card__body">
+                        <form class="prediction-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="temperature">Temperature (°C)</label>
+                                    <input type="range" id="temperature" class="form-control" min="-10" max="40" value="22">
+                                    <span class="range-value" id="tempValue">22°C</span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="humidity">Humidity (%)</label>
+                                    <input type="range" id="humidity" class="form-control" min="0" max="100" value="50">
+                                    <span class="range-value" id="humidityValue">50%</span>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label" for="hourOfDay">Hour of Day</label>
+                                    <input type="range" id="hourOfDay" class="form-control" min="0" max="23" value="13">
+                                    <span class="range-value" id="hourValue">13:00</span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="dayType">Day Type</label>
+                                    <select id="dayType" class="form-control">
+                                        <option value="weekday">Weekday</option>
+                                        <option value="weekend">Weekend</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <input type="checkbox" id="solarPanels" checked> Solar Panels Installed
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="applianceUsage">Appliance Usage</label>
+                                    <select id="applianceUsage" class="form-control">
+                                        <option value="low">Low</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="high">High</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </form>
+                        
+                        <button class="btn btn--primary btn--full-width" id="predictBtn">Predict Now</button>
+                        
+                        <div class="prediction-result" id="predictionResult">
+                            <div class="result-item">
+                                <span class="result-label">Predicted Consumption:</span>
+                                <span class="result-value" id="predictedConsumption">2.45 kWh</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Estimated Cost:</span>
+                                <span class="result-value" id="estimatedCost">$0.29</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">CO₂ Impact:</span>
+                                <span class="result-value" id="co2Impact">1.23 kg</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Confidence:</span>
+                                <span class="status status--success" id="confidence">High</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 24-Hour Forecast Chart -->
+                <section class="card forecast-chart">
+                    <div class="card__header">
+                        <h2>24-Hour Energy Forecast</h2>
+                    </div>
+                    <div class="card__body">
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="forecastChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Appliance Breakdown -->
+                <section class="card appliance-breakdown">
+                    <div class="card__header">
+                        <h2>Appliance Energy Breakdown</h2>
+                    </div>
+                    <div class="card__body">
+                        <div class="chart-container" style="position: relative; height: 250px;">
+                            <canvas id="applianceChart"></canvas>
+                        </div>
+                        <div class="appliance-controls">
+                            <div class="appliance-control">
+                                <span>HVAC</span>
+                                <label class="switch">
+                                    <input type="checkbox" checked id="hvacToggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="appliance-control">
+                                <span>Water Heater</span>
+                                <label class="switch">
+                                    <input type="checkbox" checked id="waterHeaterToggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="appliance-control">
+                                <span>Lighting</span>
+                                <label class="switch">
+                                    <input type="checkbox" checked id="lightingToggle">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Optimization Recommendations -->
+                <section class="card optimization-recommendations">
+                    <div class="card__header">
+                        <h2>Optimization Recommendations</h2>
+                    </div>
+                    <div class="card__body">
+                        <div class="recommendations-grid" id="recommendationsGrid">
+                            <!-- Recommendations will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Historical Analytics -->
+                <section class="card historical-analytics">
+                    <div class="card__header">
+                        <h2>Monthly Consumption Trends</h2>
+                    </div>
+                    <div class="card__body">
+                        <div class="chart-container" style="position: relative; height: 250px;">
+                            <canvas id="trendsChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Smart Controls Panel -->
+                <section class="card smart-controls">
+                    <div class="card__header">
+                        <h2>Smart Controls</h2>
+                    </div>
+                    <div class="card__body">
+                        <div class="control-group">
+                            <div class="control-item">
+                                <label class="form-label">Thermostat</label>
+                                <input type="range" id="thermostat" class="form-control" min="16" max="30" value="22">
+                                <span class="range-value" id="thermostatValue">22°C</span>
+                            </div>
+                            <div class="control-item">
+                                <label class="form-label">Water Heater Schedule</label>
+                                <label class="switch">
+                                    <input type="checkbox" id="waterHeaterSchedule">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="control-item">
+                                <label class="form-label">Lighting Automation</label>
+                                <label class="switch">
+                                    <input type="checkbox" checked id="lightingAutomation">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="control-item">
+                                <label class="form-label">Smart Mode</label>
+                                <label class="switch smart-mode-switch">
+                                    <input type="checkbox" id="smartMode">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="efficiency-score">
+                            <h3>Efficiency Score</h3>
+                            <div class="score-gauge">
+                                <div class="score-value" id="efficiencyScore">82</div>
+                                <div class="score-label">out of 100</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
